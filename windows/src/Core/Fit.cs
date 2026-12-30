@@ -41,6 +41,7 @@ public static class Fitting
     static Box Scaled(int width, int height, Box into, Func<double, double, double> pick)
     {
         double k = pick((double)into.Width / width, (double)into.Height / height); int w = (int)Math.Round(width * k), h = (int)Math.Round(height * k);
-        return new(Half(into.Width - w), Half(into.Height - h), w, h);
+        // Of a picture that is too tall, Windows cuts one third at the top and two at the bottom.
+        return new(Half(into.Width - w), h > into.Height ? (into.Height - h) / 3 : Half(into.Height - h), w, h);
     }
 }

@@ -82,9 +82,18 @@ static class Wallpaper
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException or FileFormatException or COMException or ArgumentException or OverflowException) { Host.Log($"could not read the wallpaper: {e.Message}"); return null; }
     }
+    /// Upright and in the colours of the screen, as Windows does it: photos carry a note on how they were held, and often a colour profile.
     static BitmapSource Load(string file)
     {
         using var s = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        var f = BitmapDecoder.Create(s, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0]; f.Freeze(); return f;
+        var f = BitmapDecoder.Create(s, BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.OnLoad).Frames[0]; BitmapSource i = f; int turn = 1;
+        try { if (f.Metadata is BitmapMetadata m && m.GetQuery("System.Photo.Orientation") is ushort o) turn = o; } catch (Exception e) when (e is NotSupportedException or InvalidOperationException or ArgumentException or COMException) { }
+        try { if (f.ColorContexts is { Count: > 0 } c) i = new ColorConvertedBitmap(i, c[0], new ColorContext(PixelFormats.Bgra32), PixelFormats.Bgra32); } catch (Exception e) when (e is NotSupportedException or FileFormatException or ArgumentException or COMException or IOException) { i = f; }
+        if (turn is > 1 and <= 8)
+        {
+            var g = new TransformGroup(); if (turn is 2 or 4 or 5 or 7) g.Children.Add(new ScaleTransform(-1, 1));
+            g.Children.Add(new RotateTransform(turn switch { 3 or 4 => 180, 6 or 7 => 90, 5 or 8 => 270, _ => 0 })); i = new TransformedBitmap(i, g);
+        }
+        i = new CachedBitmap(i, BitmapCreateOptions.None, BitmapCacheOption.OnLoad); i.Freeze(); return i;
     }
 }

@@ -26,10 +26,10 @@ static class Program
         store = new(Host.DataFolder) { Problem = m => Host.Log("could not save: " + m) }; room = new(store);
         if (Host.Env("SNAPSHOT") is { } path) { Shot.Save(Content(), 340, path); return; }
         room.Start(); panel = new Flyout(340, Content);
-        var tray = new Tray(Blind, Tip, panel.Toggle, faint: !store.State.On); store.Changed += () => tray.Set(Blind, Tip, !store.State.On);
+        var tray = new Tray(Icon, Tip, panel.Toggle, faint: !store.State.On); store.Changed += () => tray.Set(Icon, Tip, !store.State.On);
         if (Host.Env("PANEL") != null) panel.Show();
     }
-    const string Blind = "\u25A4";
+    const string Icon = "\uE706"; // a sun: the symbols of Windows have no blind
     static string Tip => store.State.On ? "Persiana, on" : "Persiana, off";
 
     static Action? stop; // the panel is built again each time it opens
@@ -57,8 +57,9 @@ static class Program
         city.TextChanged += (_, _) => Typed(); city.KeyDown += (_, e) => { if (e.Key == Key.Enter) Choose(); }; set.Click += (_, _) => Choose(); Typed();
         var field = new Grid(); field.Children.Add(city); field.Children.Add(hint); var line = new DockPanel(); DockPanel.SetDock(set, Dock.Right); line.Children.Add(set); line.Children.Add(field);
 
+        var on = Ui.Check("On", s.On, v => store.Update(x => x with { On = v })); on.MinWidth = 0;
         return Ui.Column(14,
-            Ui.Between(Ui.Text("Persiana", 20, bold: true), Ui.Check("On", s.On, v => store.Update(x => x with { On = v }))), says,
+            Ui.Between(Ui.Text("Persiana", 20, bold: true), on), says,
             kinds, strength, Ui.Divider(),
             Ui.Column(8, Ui.Check("Moonlight at night", s.Moon, v => store.Update(x => x with { Moon = v })), Ui.Check("Follow the clouds", s.Weather, v => store.Update(x => x with { Weather = v }))),
             line, problem, Ui.Divider(),

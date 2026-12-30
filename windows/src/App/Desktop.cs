@@ -34,10 +34,24 @@ sealed class Desktop
             CreateHandle(new Forms.CreateParams
             {
                 Caption = "Persiana light", Parent = host, X = at.X, Y = at.Y, Width = W, Height = H, Style = unchecked((int)(Native.WS_CHILD | Native.WS_DISABLED | Native.WS_CLIPSIBLINGS)),
-                ExStyle = (int)(Native.WS_EX_NOACTIVATE | Native.WS_EX_TRANSPARENT | 4 /* no word to the parent */),
+                ExStyle = (int)(Native.WS_EX_NOACTIVATE | Native.WS_EX_TRANSPARENT | Native.WS_EX_LAYERED | 4 /* no word to the parent */),
             });
+            // Since Windows 11 24H2 Explorer's desktop has no surface of its own to draw on. A layered window brings one along.
+            Native.SetLayeredWindowAttributes(Handle, 0, 255, Native.LWA_ALPHA);
         }
-        public void Show() => Native.SetWindowPos(Handle, Native.HWND_TOP, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE | Native.SWP_SHOWWINDOW);
+        /// Right under the icons, if they are in the same window.
+        public void Show(IntPtr host)
+        {
+            var icons = Native.FindWindowEx(host, IntPtr.Zero, "SHELLDLL_DefView", null);
+            Native.SetWindowPos(Handle, icons == IntPtr.Zero ? Native.HWND_TOP : icons, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE | Native.SWP_SHOWWINDOW);
+        }
+        /// Whether it is still between the icons and Explorer's own wallpaper.
+        public bool InPlace(IntPtr host)
+        {
+            var h = Native.FindWindowEx(host, IntPtr.Zero, "SHELLDLL_DefView", null); if (h == IntPtr.Zero) return true;
+            while ((h = Native.GetWindow(h, Native.GW_HWNDNEXT)) != IntPtr.Zero && Native.ClassName(h) != "WorkerW") if (h == Handle) return true;
+            return false;
+        }
         public void Change(Paper p, uint[] w) { Paper = p; wall = w; }
         public void Paint(Shade.Values v) { Native.GdiFlush(); shade.Paint(v, wall, Picture); Blit([new(0, 0, W, H)]); }
         public void Move(float time)
@@ -126,8 +140,9 @@ sealed class Desktop
             for (int i = 0; i < walls.Length; i++) { if (Wallpaper.Draw(papers[i], screens[i], all) is not { } w) { Say("no picture yet"); return; } walls[i] = w; }
             Clear(); host = under; for (int i = 0; i < screens.Length; i++) panes.Add(new Pane(host, screens[i], papers[i], walls[i], Lost));
             // Painted while hidden, so that nothing black is ever seen.
-            Paint(); foreach (var p in panes) p.Show(); silent = false; Host.Log($"light on {panes.Count} display(s), {string.Join(", ", papers.Select(p => p.File == null ? "a colour" : p.Fit.ToString()).Distinct())}"); GC.Collect(); Schedule(); return;
+            Paint(); foreach (var p in panes) p.Show(host); silent = false; Host.Log($"light on {panes.Count} display(s), {string.Join(", ", papers.Select(p => p.File == null ? "a colour" : p.Fit.ToString()).Distinct())}"); GC.Collect(); Schedule(); return;
         }
+        foreach (var p in panes) if (!p.InPlace(host)) p.Show(host);
         bool changed = false;
         for (int i = 0; i < screens.Length; i++) if (panes[i].Paper != papers[i] && Wallpaper.Draw(papers[i], screens[i], all) is { } w) { panes[i].Change(papers[i], w); changed = true; }
         if (changed) { Paint(); GC.Collect(); }
@@ -165,14 +180,15 @@ sealed class Desktop
         return Display.All().All(d => new Box(d.Work.Left, d.Work.Top, d.Work.Width, d.Work.Height).Covered(windows));
     }
 
-    /// The window that Explorer draws the wallpaper on, behind the one with the icons.
+    /// The window to put ours in: behind the icons, in front of Explorer's wallpaper.
     static IntPtr FindHost()
     {
         var progman = Native.FindWindow("Progman", null); if (progman == IntPtr.Zero) return IntPtr.Zero;
-        // Not documented, but every live wallpaper uses it: Explorer makes the window if it has none yet.
+        // Not documented, but every live wallpaper uses it: Explorer gives the wallpaper a window of its own, a WorkerW, if it has none yet.
         Native.SendMessageTimeout(progman, 0x052C, 0xD, 1, 0, 1000, out _); Native.SendMessageTimeout(progman, 0x052C, 0, 0, 0, 1000, out _);
-        // Windows 11 24H2 and later: a child of Progman. Before that: the one that follows the window with the icons.
-        var child = Native.FindWindowEx(progman, IntPtr.Zero, "WorkerW", null); if (child != IntPtr.Zero) return child;
+        // Windows 11 24H2 and later: the icons and the wallpaper are both in Progman, and there is room between them.
+        if (Native.FindWindowEx(progman, IntPtr.Zero, "WorkerW", null) != IntPtr.Zero) return Native.FindWindowEx(progman, IntPtr.Zero, "SHELLDLL_DefView", null) != IntPtr.Zero ? progman : IntPtr.Zero;
+        // Before that: the WorkerW follows the window with the icons.
         var found = IntPtr.Zero;
         Native.EnumWindows((h, _) => { if (Native.FindWindowEx(h, IntPtr.Zero, "SHELLDLL_DefView", null) != IntPtr.Zero) found = Native.FindWindowEx(IntPtr.Zero, h, "WorkerW", null); return found == IntPtr.Zero; }, IntPtr.Zero);
         return found;

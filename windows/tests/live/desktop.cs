@@ -27,6 +27,7 @@ public static class Desk {
   static I Get() { return (I)new C(); }
   /// file "" is no picture, only the colour (0xBBGGRR). fit: 0 centre, 1 tile, 2 stretch, 3 fit, 4 fill, 5 span.
   public static void Set(string file, int fit, uint color) { var w = Get(); w.SetPosition(fit); w.SetBackgroundColor(color); w.SetWallpaper(null, file); }
+  /// The picture, how it fits, the colour, whether it is on, and the number of displays.
   public static string State() { var w = Get(); return w.GetWallpaper(null) + "|" + w.GetPosition() + "|" + w.GetBackgroundColor().ToString("X6") + "|" + w.GetStatus() + "|" + w.GetMonitorDevicePathCount(); }
   public static void Slideshow(string folder) {
     Guid item = new Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe"), array = new Guid("b63ea76d-1f85-456f-a19c-48159efa858b"); IntPtr i, a;

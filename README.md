@@ -8,7 +8,7 @@
 
 **The light of a window across your wallpaper. It follows the real sun and the clouds.**
 
-Native Swift and Metal, for macOS 26 and later on Apple silicon.
+Native Swift and Metal, for macOS 26 and later on Apple silicon. There is a [version for Windows 11](docs/windows.md) too, in beta.
 
 </div>
 
@@ -27,6 +27,8 @@ From the menu bar you choose a blind, panes or leaves, and how strong the light 
 
     brew install xcodegen
     ./scripts/install.sh         # build, sign with your own certificate if you have one, install
+
+For Windows, see [Persiana for Windows](docs/windows.md).
 
 ## Privacy
 

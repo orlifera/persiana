@@ -88,7 +88,7 @@ sealed class Room
         try
         {
             if (Place == null && Meteo.CityOfWindows(TimeZoneInfo.Local.Id, Country) is { } city) Place = Meteo.Found(await Get(Meteo.Search(city)));
-            if (Place is { } here) { Cloud = Meteo.Cover(await Get(Meteo.Clouds(here))); Problem = null; if (here != Place) { asking = false; await Ask(); return; } }
+            if (Place is { } here) { Cloud = Meteo.Cover(await Get(Meteo.Clouds(here))); Problem = null; Host.Log(FormattableString.Invariant($"clouds {Cloud * 100:F0}%")); if (here != Place) { asking = false; await Ask(); return; } }
             asked = DateTime.UtcNow;
         }
         catch (Exception e) when (Offline(e)) { asked = DateTime.UtcNow.AddMinutes(-25); Problem = "No weather right now. The light follows the sun only."; }

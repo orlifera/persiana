@@ -94,9 +94,9 @@ public class CoreTests
         Box s = new(0, 0, 1000, 500), two = new(1000, 100, 800, 600), all = Box.Around([s, two]); Assert.Equal(new Box(0, 0, 1800, 700), all);
         Assert.Equal(new Box(400, 200, 200, 100), Fitting.Place(Fit.Center, 200, 100, s, all)); Assert.Equal(new Box(-500, -250, 2000, 1000), Fitting.Place(Fit.Center, 2000, 1000, s, all));
         Assert.Equal(new Box(0, 0, 200, 100), Fitting.Place(Fit.Tile, 200, 100, s, all)); Assert.Equal(new Box(0, 0, 1000, 500), Fitting.Place(Fit.Stretch, 200, 300, s, all));
-        Assert.Equal(new Box(250, 0, 500, 500), Fitting.Place(Fit.Fit, 200, 200, s, all)); Assert.Equal(new Box(0, -250, 1000, 1000), Fitting.Place(Fit.Fill, 200, 200, s, all));
+        Assert.Equal(new Box(250, 0, 500, 500), Fitting.Place(Fit.Fit, 200, 200, s, all)); Assert.Equal(new Box(0, -166, 1000, 1000), Fitting.Place(Fit.Fill, 200, 200, s, all));
         // One picture over both displays: 1800 x 1800, of which each shows its own part.
-        Assert.Equal(new Box(0, -550, 1800, 1800), Fitting.Place(Fit.Span, 200, 200, s, all)); Assert.Equal(new Box(-1000, -650, 1800, 1800), Fitting.Place(Fit.Span, 200, 200, two, all));
+        Assert.Equal(new Box(0, -366, 1800, 1800), Fitting.Place(Fit.Span, 200, 200, s, all)); Assert.Equal(new Box(-1000, -466, 1800, 1800), Fitting.Place(Fit.Span, 200, 200, two, all));
     }
     [Fact] public void WhenWindowsCoverTheDesktop()
     {
