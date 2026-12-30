@@ -15,7 +15,7 @@ import Observation
 
     /// Without a city: noon by the clock is taken as noon by the sun, halfway up the northern hemisphere.
     private var spot: Place { place ?? Place(name: "", latitude: 45, longitude: Double(TimeZone.current.secondsFromGMT() - Int(TimeZone.current.daylightSavingTimeOffset())) / 240) }
-    var sun: Sun { Sun(at: .now, latitude: spot.latitude, longitude: spot.longitude) }
+    var sun: Sun { Sun(at: clock, latitude: spot.latitude, longitude: spot.longitude) }
     var light: Light { Light(sun: sun, cloud: store.state.weather ? cloud ?? 0 : 0, night: store.state.moon) }
     var summary: String {
         let l = light; if l.strength < 0.02 { return sun.height > -1 ? "Too cloudy for shadows" : "The sun is down" }
@@ -35,6 +35,10 @@ import Observation
         desktop.rate = store.state.on && store.state.pattern == .leaves && light.strength > 0.02 && !ProcessInfo.processInfo.isLowPowerModeEnabled && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 12 : 0
         if store.state.on { if desktop.rate == 0 { desktop.redraw() }; ask() }
     }
+    #if DEBUG
+    /// The chosen city and these clouds, without asking the network.
+    func sample(cloud c: Double) { place = store.state.place; cloud = c }
+    #endif
     /// Looks up the city once and the clouds every half hour.
     private func ask() {
         if let p = store.state.place, p != place { place = p; asked = .distantPast }

@@ -5,6 +5,13 @@ let customData = ProcessInfo.processInfo.environment["PERSIANA_DATA"]
 let dataFolder = customData.map { URL(fileURLWithPath: $0, isDirectory: true) }
     ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Persiana", isDirectory: true)
 let store = Store(folder: dataFolder)
+/// The time, except in the pictures for the tests, where it stands still.
+var clock: Date {
+    #if DEBUG
+    if let t = Shot.time { return t }
+    #endif
+    return .now
+}
 
 @MainActor func every(_ seconds: TimeInterval, _ work: @escaping @MainActor () -> Void) {
     let t = Timer(timeInterval: seconds, repeats: true) { _ in MainActor.assumeIsolated(work) }

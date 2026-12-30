@@ -1,0 +1,11 @@
+{
+  "app": "build/Build/Products/Debug/Persiana.app/Contents/MacOS/Persiana",
+  "env": {"PERSIANA_DATA": "$DATA", "PERSIANA_SNAPSHOT": "$OUT"},
+  "shots": [
+    {"name": "panel-light", "env": {"SHOT_LOOK": "light", "SHOT_TIME": "2026-06-21T09:00:00Z"}, "files": {"state.json": {"place": {"name": "Rome", "latitude": 41.9, "longitude": 12.5}}}},
+    {"name": "panel-dark", "env": {"SHOT_LOOK": "dark", "SHOT_TIME": "2026-06-21T22:30:00Z"}, "files": {"state.json": {"place": {"name": "Rome", "latitude": 41.9, "longitude": 12.5}, "pattern": 2, "strength": 0.9, "weather": false}}},
+    {"name": "light-blind", "env": {"PERSIANA_LIGHT": "1", "SHOT_TIME": "2026-06-21T09:00:00Z"}, "files": {"state.json": {"place": {"name": "Rome", "latitude": 41.9, "longitude": 12.5}, "strength": 0.8}}},
+    {"name": "light-panes-evening", "env": {"PERSIANA_LIGHT": "1", "SHOT_TIME": "2026-06-21T17:30:00Z", "PERSIANA_CLOUD": "0.4"}, "files": {"state.json": {"place": {"name": "Rome", "latitude": 41.9, "longitude": 12.5}, "strength": 0.8, "pattern": 1}}},
+    {"name": "light-leaves", "env": {"PERSIANA_LIGHT": "1", "SHOT_TIME": "2026-06-21T09:00:00Z"}, "files": {"state.json": {"place": {"name": "Rome", "latitude": 41.9, "longitude": 12.5}, "strength": 0.8, "pattern": 2}}}
+  ]
+}
