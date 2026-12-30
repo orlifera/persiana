@@ -32,6 +32,13 @@ static class Program
     const string Icon = "\uE706"; // a sun: the symbols of Windows have no blind
     static string Tip => store.State.On ? "Persiana, on" : "Persiana, off";
 
+    /// The panel has grown or shrunk while open: its foot stays above the taskbar.
+    static void Stand(DependencyObject inside)
+    {
+        if (Window.GetWindow(inside) is not { IsVisible: true } w || new System.Windows.Interop.WindowInteropHelper(w).Handle is var h && h == IntPtr.Zero) return;
+        var d = Display.Of(h); Native.GetWindowRect(h, out var r); if (r.Left < d.Bounds.Left || d.Work.Top > d.Bounds.Top) return; // a taskbar at the top: it grows down
+        Native.SetWindowPos(h, IntPtr.Zero, r.Left, d.Work.Bottom - r.Height - (int)(12 * d.Scale), 0, 0, Native.SWP_NOSIZE | Native.SWP_NOZORDER | Native.SWP_NOACTIVATE);
+    }
     static Action? stop; // the panel is built again each time it opens
     static UIElement Content()
     {
@@ -39,7 +46,7 @@ static class Program
         TextBlock says = Ui.Text(""), problem = Ui.Text("", 13);
         problem.SetResourceReference(TextBlock.ForegroundProperty, "SystemFillColorCriticalBrush");
         void Words() { says.Text = room.Summary; problem.Text = room.Problem ?? ""; problem.Visibility = room.Problem == null ? Visibility.Collapsed : Visibility.Visible; }
-        says.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush"); Words(); room.Changed += Words; stop = () => room.Changed -= Words;
+        says.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush"); Words(); problem.IsVisibleChanged += (_, _) => problem.Dispatcher.BeginInvoke(() => Stand(problem), System.Windows.Threading.DispatcherPriority.ContextIdle); room.Changed += Words; stop = () => room.Changed -= Words;
 
         var kinds = new UniformGrid { Rows = 1 };
         foreach (var (p, name) in new[] { (Pattern.Blinds, "Blind"), (Pattern.Panes, "Panes"), (Pattern.Leaves, "Leaves") })

@@ -40,6 +40,13 @@ public static class Desk {
     var l = new List<string>(); EnumWindows((top, _) => { var n = Name(top); if (n == "Progman" || n == "WorkerW") EnumChildWindows(top, (h, __) => { uint p; GetWindowThreadProcessId(h, out p); if (p == pid && IsWindowVisible(h)) { R r; GetWindowRect(h, out r); l.Add(Name(GetParent(h)) + " > " + r.Left + "," + r.Top + "," + r.Right + "," + r.Bottom); } return true; }, IntPtr.Zero); return true; }, IntPtr.Zero); return l.ToArray();
   }
   public static string Tree() { var s = new StringBuilder(); EnumWindows((top, _) => { var n = Name(top); if (n == "Progman" || n == "WorkerW") { s.AppendLine(n + " visible " + IsWindowVisible(top)); EnumChildWindows(top, (h, __) => { R r; GetWindowRect(h, out r); s.AppendLine("  " + Name(h) + " in " + Name(GetParent(h)) + " " + r.Left + "," + r.Top + "," + r.Right + "," + r.Bottom + " visible " + IsWindowVisible(h)); return true; }, IntPtr.Zero); } return true; }, IntPtr.Zero); return s.ToString(); }
+  [DllImport("user32.dll")] static extern bool SystemParametersInfo(uint a, uint p, IntPtr v, uint f);
+  /// "Animation effects" in Settings.
+  public static void Animations(bool on) { SystemParametersInfo(0x1043, 0, (IntPtr)(on ? 1 : 0), 3); }
+  /// The rectangle where two pictures differ: left, top, width, height.
+  public static int[] Changed(int[] a, int[] b, int width, int x0, int y0, int x1, int y1) {
+    int l = x1, t = y1, r = x0, e = y0; for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) if (((a[y * width + x] ^ b[y * width + x]) & 0xF0F0F0) != 0) { l = Math.Min(l, x); t = Math.Min(t, y); r = Math.Max(r, x); e = Math.Max(e, y); } return new[] { l, t, r - l, e - t };
+  }
   /// The share of pixels in a rectangle, in percent, where a colour differs by more than `by`.
   public static double Off(int[] a, int[] b, int width, int x0, int y0, int x1, int y1, int by) {
     long off = 0; for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) { int p = a[y * width + x], q = b[y * width + x]; for (int s = 0; s < 24; s += 8) if (Math.Abs((p >> s & 255) - (q >> s & 255)) > by) { off++; break; } }
