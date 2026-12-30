@@ -91,7 +91,7 @@ sealed class Room
             if (Place is { } here) { Cloud = Meteo.Cover(await Get(Meteo.Clouds(here))); Problem = null; Host.Log(FormattableString.Invariant($"clouds {Cloud * 100:F0}%")); if (here != Place) { asking = false; await Ask(); return; } }
             asked = DateTime.UtcNow;
         }
-        catch (Exception e) when (Offline(e)) { asked = DateTime.UtcNow.AddMinutes(-25); Problem = "No weather right now. The light follows the sun only."; }
+        catch (Exception e) when (Offline(e)) { asked = DateTime.UtcNow.AddMinutes(-25); Host.Log($"no weather: {e.GetType().Name}, {e.Message}"); Problem = "No weather right now. The light follows the sun only."; }
         finally { asking = false; }
         Apply();
     }
@@ -103,7 +103,7 @@ sealed class Room
         var city = text.Trim(); Problem = null;
         if (city == "") { Place = null; asked = DateTime.MinValue; store.Update(s => s with { Place = null }); Apply(); return; }
         try { if (Meteo.Found(await Get(Meteo.Search(city))) is { } p) store.Update(s => s with { Place = p }); else Problem = $"Could not find “{city}”."; }
-        catch (Exception e) when (Offline(e)) { Problem = "Could not look up the city. Are you online?"; }
+        catch (Exception e) when (Offline(e)) { Host.Log($"no city: {e.GetType().Name}, {e.Message}"); Problem = "Could not look up the city. Are you online?"; }
         Changed?.Invoke();
     }
     static bool Offline(Exception e) => e is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException or System.Collections.Generic.KeyNotFoundException or InvalidOperationException;

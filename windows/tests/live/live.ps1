@@ -13,8 +13,8 @@ function Pixels($picture) {
 }
 # The screen once it has stopped changing: Windows fades from one wallpaper to the next.
 function Settled($name) {
-  # GitHub's machine sometimes shows a note about its paging file, at any moment.
-  [Win]::Of(0) | Where-Object { [Win]::Title($_) -eq 'System Properties' } | ForEach-Object { [Desk]::PostMessage($_, 0x10, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null; Start-Sleep 1 }
+  # GitHub's machine sometimes complains about its paging file, at any moment, and closing that opens the next window.
+  [Win]::Of(0) | Where-Object { [Win]::Title($_) -in 'System Properties', 'Performance Options', 'Virtual Memory' } | ForEach-Object { [Win]::ShowWindow($_, 0) | Out-Null; Start-Sleep -Milliseconds 500 }
   $old = Pixels (Picture $name)
   foreach ($i in 1..15) { Start-Sleep -Milliseconds 700; $new = Pixels (Picture $name); if ([Desk]::Off($old, $new, $W, 0, 0, $W, $Bottom, 0) -eq 0) { return , $new }; $old = $new }
   return , $new
@@ -136,7 +136,7 @@ Check 'and the setting of Windows is untouched' ([Desk]::State().StartsWith("$((
 Set-TimeZone -Id 'W. Europe Standard Time'; Set-ItemProperty 'HKCU:\Control Panel\International\Geo' Name 'IT'
 $app = StartApp 'clouds' '{}' @{ PERSIANA_PANEL = '1'; PERSIANA_KEEP = '1' }; Check 'it hears of the clouds' (Until 60 { (Test-Path "$($app.Data)/log.txt") -and (Select-String -Path "$($app.Data)/log.txt" -Pattern 'clouds \d+%' -Quiet) }); Start-Sleep 2; Picture 'clouds' | Out-Null
 $window = [Win]::Of($app.Id) | Where-Object { [Win]::Title($_) -eq 'Persiana' -and [Win]::OnScreen($_, 200) } | Select-Object -First 1; $panel = [System.Windows.Automation.AutomationElement]::FromHandle($window)
-$says = @($panel.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name } | Where-Object { $_ -match ' in Rome$' }); Check 'and works out the city from the time zone and the country' ($says.Count -ge 1) "$says"; "        $says"; StopApp $app
+$says = @($panel.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name } | Where-Object { $_ -match ' in Rome$' }); Check 'and works out the city from the time zone and the country' ($says.Count -ge 1) "$says"; "        $says"; Get-Content "$($app.Data)/log.txt"; StopApp $app
 
 # ---- Explorer starts again.
 $app = StartApp 'explorer' "{$Rome,`"strength`":0.8}" $now; Until 20 { UnderIcons $app } | Out-Null; Get-Process explorer | Stop-Process -Force; Start-Sleep 5
