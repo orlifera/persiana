@@ -4,7 +4,7 @@ Add-Type -Path "$PSScriptRoot/desktop.cs" -IgnoreWarnings -WarningAction Ignore
 Add-Type -Path "$Root/windows/src/Core/Shade.cs", "$Root/windows/src/Core/Sun.cs" -IgnoreWarnings -WarningAction Ignore
 Add-Type -AssemblyName PresentationCore, WindowsBase, UIAutomationClient, UIAutomationTypes
 $W = [System.Windows.Forms.SystemInformation]::VirtualScreen.Width; $H = [System.Windows.Forms.SystemInformation]::VirtualScreen.Height
-$Left = 130; $Bottom = $H - 60   # to the right of the icons, above the taskbar
+$Left = 130; $Bottom = $H - 110   # to the right of the icons, above the taskbar and the version that Windows Server writes in the corner
 $Rome = '"place":{"name":"Rome","latitude":41.9,"longitude":12.5}'
 
 function Pixels($picture) {
@@ -13,6 +13,8 @@ function Pixels($picture) {
 }
 # The screen once it has stopped changing: Windows fades from one wallpaper to the next.
 function Settled($name) {
+  # GitHub's machine sometimes shows a note about its paging file, at any moment.
+  [Win]::Of(0) | Where-Object { [Win]::Title($_) -eq 'System Properties' } | ForEach-Object { [Desk]::PostMessage($_, 0x10, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null; Start-Sleep 1 }
   $old = Pixels (Picture $name)
   foreach ($i in 1..15) { Start-Sleep -Milliseconds 700; $new = Pixels (Picture $name); if ([Desk]::Off($old, $new, $W, 0, 0, $W, $Bottom, 0) -eq 0) { return , $new }; $old = $new }
   return , $new
@@ -86,10 +88,10 @@ $app = StartApp 'dark' "{$Rome,`"moon`":false}" (With @{ PERSIANA_TIME = '2026-0
 
 # ---- The icons stay on top and work.
 Add-Type -AssemblyName System.Windows.Forms
-$app = StartApp 'icons' "{$Rome,`"strength`":0.8}" $now; Until 20 { UnderIcons $app } | Out-Null; Start-Sleep 2; $lit = Settled 'icons'
+$app = StartApp 'icons' "{$Rome,`"strength`":0.8}" $now; Until 20 { UnderIcons $app } | Out-Null; Start-Sleep 2; $lit = Settled 'icons'; Same 'the light is there' $lit (Lit $plain $Morning 0.8 0)
 function Find($root, $name) { $root.FindFirst('Descendants', [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $name)) }
 function Middle($e) { $r = $e.Current.BoundingRectangle; return [int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2) }
-$x = [int]($icon[0] + $icon[2] / 2); $y = [int]($icon[1] + $icon[3] / 3); $white = 0; foreach ($i in $icon[0]..($icon[0] + $icon[2])) { foreach ($j in $icon[1]..($icon[1] + $icon[3])) { if (($lit[$j * $W + $i] -band 0xFFFFFF) -eq 0xFFFFFF) { $white++ } } }
+$x = [int]($icon[0] + $icon[2] / 2); $y = [int]($icon[1] + $icon[3] / 3); $white = 0; foreach ($i in $icon[0]..($icon[0] + $icon[2])) { foreach ($j in $icon[1]..($icon[1] + $icon[3])) { if (($lit[$j * $W + $i] -band 0xE0E0E0) -eq 0xE0E0E0) { $white++ } } }
 Check 'the icon is drawn over the light' ($white -gt 300 -and $white -lt 4000) "$white white pixels"
 [Win]::Click($x, $y); Start-Sleep -Milliseconds 100; [Win]::Click($x, $y)
 $open = Until 20 { [bool]([Win]::Of(0) | Where-Object { [Win]::Title($_) -like '*light test*' }) }; Check 'two clicks on it open the file' $open; Picture 'icon-opened' | Out-Null
@@ -130,14 +132,18 @@ Press 'City'; [System.Windows.Forms.SendKeys]::SendWait('^aQqzzxxq{ENTER}'); Che
 Press 'Quit'; Check 'Quit ends it' ($app.WaitForExit(10000)); Start-Sleep 1; Same 'the wallpaper is whole after quitting' (Settled 'after-quit') $plain
 Check 'and the setting of Windows is untouched' ([Desk]::State().StartsWith("$((Resolve-Path "$pics/wide.png").Path)|4|5A7D2E|")) ([Desk]::State())
 
-# ---- The clouds, from the network.
-$app = StartApp 'clouds' "{$Rome}" @{ PERSIANA_PANEL = '1'; PERSIANA_KEEP = '1' }; Check 'it hears of the clouds' (Until 60 { (Test-Path "$($app.Data)/log.txt") -and (Select-String -Path "$($app.Data)/log.txt" -Pattern 'clouds \d+%' -Quiet) }); Picture 'clouds' | Out-Null; StopApp $app
+# ---- The city of the time zone and its clouds, from the network.
+Set-TimeZone -Id 'W. Europe Standard Time'; Set-ItemProperty 'HKCU:\Control Panel\International\Geo' Name 'IT'
+$app = StartApp 'clouds' '{}' @{ PERSIANA_PANEL = '1'; PERSIANA_KEEP = '1' }; Check 'it hears of the clouds' (Until 60 { (Test-Path "$($app.Data)/log.txt") -and (Select-String -Path "$($app.Data)/log.txt" -Pattern 'clouds \d+%' -Quiet) }); Start-Sleep 2; Picture 'clouds' | Out-Null
+$window = [Win]::Of($app.Id) | Where-Object { [Win]::Title($_) -eq 'Persiana' -and [Win]::OnScreen($_, 200) } | Select-Object -First 1; $panel = [System.Windows.Automation.AutomationElement]::FromHandle($window)
+$says = @($panel.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name } | Where-Object { $_ -match ' in Rome$' }); Check 'and works out the city from the time zone and the country' ($says.Count -ge 1) "$says"; "        $says"; StopApp $app
 
 # ---- Explorer starts again.
 $app = StartApp 'explorer' "{$Rome,`"strength`":0.8}" $now; Until 20 { UnderIcons $app } | Out-Null; Get-Process explorer | Stop-Process -Force; Start-Sleep 5
 if (-not (Get-Process explorer -ErrorAction Ignore)) { Start-Process explorer.exe }
 Check 'the light comes back with Explorer' (Until 60 { UnderIcons $app }); Start-Sleep 8; Same 'and is the same' (Settled 'explorer-again') (Lit $plain $Morning 0.8 0); Get-Content "$($app.Data)/log.txt"; StopApp $app
-[Desk]::Set('C:\Windows\Web\Wallpaper\Windows\img0.jpg', 4, 0); Start-Sleep 2
-$app = StartApp 'bloom' "{$Rome,`"strength`":0.6}" $now; Until 20 { UnderIcons $app } | Out-Null; Settled 'light-on-windows-own' | Out-Null; StopApp $app
+# A real picture, with fine detail: the one that Windows comes with.
+[Desk]::Set('C:\Windows\Web\Wallpaper\Windows\img0.jpg', 4, 0); Start-Sleep 2; $own = Settled 'windows-own'
+$app = StartApp 'bloom' "{$Rome,`"strength`":0.6}" $now; Check 'its window is on the desktop' (Until 20 { UnderIcons $app }); Start-Sleep 2; $p = Settled 'light-on-windows-own'; Same "the light on Windows' own wallpaper" $p (Lit $own $Morning 0.6 0) 3; Differs '  and it can be seen' $p $own 40; StopApp $app
 LikeAPerson
 Finish
