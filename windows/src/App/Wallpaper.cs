@@ -64,20 +64,22 @@ static class Wallpaper
     /// The display as Windows draws it, blue first. Null while the file can't be read, for example because it is being written.
     public static uint[]? Draw(Paper p, Box screen, Box all)
     {
-        var visual = new DrawingVisual(); int w = screen.Width, h = screen.Height;
+        // A DrawingVisual ignores the scaling mode, and fine detail turns into speckles. A group heeds it.
+        var visual = new DrawingVisual(); var group = new DrawingGroup(); int w = screen.Width, h = screen.Height;
         try
         {
-            using (var c = visual.RenderOpen())
+            using (var c = group.Open())
             {
                 c.DrawRectangle(new SolidColorBrush(Color.FromRgb((byte)p.Color, (byte)(p.Color >> 8), (byte)(p.Color >> 16))), null, new Rect(0, 0, w, h));
                 if (p.File != null)
                 {
                     var i = Load(p.File); var b = Fitting.Place(p.Fit, i.PixelWidth, i.PixelHeight, screen, all);
-                    RenderOptions.SetBitmapScalingMode(visual, b.Width == i.PixelWidth && b.Height == i.PixelHeight ? BitmapScalingMode.NearestNeighbor : BitmapScalingMode.HighQuality);
+                    RenderOptions.SetBitmapScalingMode(group, b.Width == i.PixelWidth && b.Height == i.PixelHeight ? BitmapScalingMode.NearestNeighbor : BitmapScalingMode.HighQuality);
                     if (p.Fit == Fit.Tile) for (int y = b.Y; y < h; y += b.Height) for (int x = b.X; x < w; x += b.Width) c.DrawImage(i, new Rect(x, y, b.Width, b.Height));
                     else c.DrawImage(i, new Rect(b.X, b.Y, b.Width, b.Height));
                 }
             }
+            using (var c = visual.RenderOpen()) c.DrawDrawing(group);
             var r = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32); r.Render(visual); var pixels = new uint[w * h]; r.CopyPixels(pixels, w * 4, 0); return pixels;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException or FileFormatException or COMException or ArgumentException or OverflowException) { Host.Log($"could not read the wallpaper: {e.Message}"); return null; }
