@@ -4,6 +4,8 @@
 
 # Persiana
 
+[![Tests](https://raw.githubusercontent.com/orlifera/persiana/badges/tests.svg)](https://github.com/orlifera/persiana/actions/workflows/tests.yml) [![Core coverage](https://raw.githubusercontent.com/orlifera/persiana/badges/coverage.svg)](#tests) [![Version](https://raw.githubusercontent.com/orlifera/persiana/badges/version.svg)](https://github.com/orlifera/persiana/releases/latest)
+
 **The light of a window across your wallpaper. It follows the real sun and the clouds.**
 
 Native Swift and Metal, for macOS 26 and later on Apple silicon.
@@ -42,3 +44,7 @@ Set `PERSIANA_DATA=/some/folder` to run with other settings than your own. In a 
 The reasons behind it all are in [docs/design.md](docs/design.md).
 
 Push a tag like `v1.0.0` and GitHub builds a release. `scripts/deploy-site.sh` then publishes `site/` with it. A build from `install.sh` contains the name on your certificate, so don't share it.
+
+## Tests
+
+GitHub runs the tests on every push. Core coverage is the share of lines in `Sources/Core`, the app's logic, that they run. Windows and calls to macOS are left out of that number.
