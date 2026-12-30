@@ -14,7 +14,7 @@ namespace Persiana;
 sealed class Room
 {
     readonly Store<AppState> store; readonly DateTime began = DateTime.UtcNow; readonly DateTimeOffset? fake; readonly double speed = 1; readonly double? sky, still;
-    Desktop? desktop; DateTime asked = DateTime.MinValue; bool asking;
+    Desktop? desktop; DateTime asked = DateTime.MinValue; bool asking; int failed;
     public Place? Place { get; private set; }
     /// 0 to 1, or null while it is not known.
     public double? Cloud { get; private set; }
@@ -89,9 +89,10 @@ sealed class Room
         {
             if (Place == null && Meteo.CityOfWindows(TimeZoneInfo.Local.Id, Country) is { } city) Place = Meteo.Found(await Get(Meteo.Search(city)));
             if (Place is { } here) { Cloud = Meteo.Cover(await Get(Meteo.Clouds(here))); Problem = null; Host.Log(FormattableString.Invariant($"clouds {Cloud * 100:F0}%")); if (here != Place) { asking = false; await Ask(); return; } }
-            asked = DateTime.UtcNow;
+            asked = DateTime.UtcNow; failed = 0;
         }
-        catch (Exception e) when (Offline(e)) { asked = DateTime.UtcNow.AddMinutes(-25); Host.Log($"no weather: {e.GetType().Name}, {e.Message}"); Problem = "No weather right now. The light follows the sun only."; }
+        catch (Exception e) when (Offline(e)) { // Right after signing in the network is often not there yet: the first tries follow soon.
+            asked = DateTime.UtcNow.AddMinutes(failed++ < 3 ? -29.5 : -25); Host.Log($"no weather: {e.GetBaseException().Message}"); Problem = "No weather right now. The light follows the sun only."; }
         finally { asking = false; }
         Apply();
     }
@@ -103,7 +104,7 @@ sealed class Room
         var city = text.Trim(); Problem = null;
         if (city == "") { Place = null; asked = DateTime.MinValue; store.Update(s => s with { Place = null }); Apply(); return; }
         try { if (Meteo.Found(await Get(Meteo.Search(city))) is { } p) store.Update(s => s with { Place = p }); else Problem = $"Could not find “{city}”."; }
-        catch (Exception e) when (Offline(e)) { Host.Log($"no city: {e.GetType().Name}, {e.Message}"); Problem = "Could not look up the city. Are you online?"; }
+        catch (Exception e) when (Offline(e)) { Host.Log($"no city: {e.GetBaseException().Message}"); Problem = "Could not look up the city. Are you online?"; }
         Changed?.Invoke();
     }
     static bool Offline(Exception e) => e is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException or System.Collections.Generic.KeyNotFoundException or InvalidOperationException;

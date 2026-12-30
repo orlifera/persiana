@@ -134,7 +134,7 @@ Check 'and the setting of Windows is untouched' ([Desk]::State().StartsWith("$((
 
 # ---- The city of the time zone and its clouds, from the network.
 Set-TimeZone -Id 'W. Europe Standard Time'; Set-ItemProperty 'HKCU:\Control Panel\International\Geo' Name 'IT'
-$app = StartApp 'clouds' '{}' @{ PERSIANA_PANEL = '1'; PERSIANA_KEEP = '1' }; Check 'it hears of the clouds' (Until 60 { (Test-Path "$($app.Data)/log.txt") -and (Select-String -Path "$($app.Data)/log.txt" -Pattern 'clouds \d+%' -Quiet) }); Start-Sleep 2; Picture 'clouds' | Out-Null
+$app = StartApp 'clouds' '{}' @{ PERSIANA_PANEL = '1'; PERSIANA_KEEP = '1' }; Check 'it hears of the clouds' (Until 150 { (Test-Path "$($app.Data)/log.txt") -and (Select-String -Path "$($app.Data)/log.txt" -Pattern 'clouds \d+%' -Quiet) }); Start-Sleep 2; Picture 'clouds' | Out-Null
 $window = [Win]::Of($app.Id) | Where-Object { [Win]::Title($_) -eq 'Persiana' -and [Win]::OnScreen($_, 200) } | Select-Object -First 1; $panel = [System.Windows.Automation.AutomationElement]::FromHandle($window)
 $says = @($panel.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name } | Where-Object { $_ -match ' in Rome$' }); Check 'and works out the city from the time zone and the country' ($says.Count -ge 1) "$says"; "        $says"; Get-Content "$($app.Data)/log.txt"; StopApp $app
 
@@ -143,7 +143,7 @@ $app = StartApp 'explorer' "{$Rome,`"strength`":0.8}" $now; Until 20 { UnderIcon
 if (-not (Get-Process explorer -ErrorAction Ignore)) { Start-Process explorer.exe }
 Check 'the light comes back with Explorer' (Until 60 { UnderIcons $app }); Start-Sleep 8; Same 'and is the same' (Settled 'explorer-again') (Lit $plain $Morning 0.8 0); Get-Content "$($app.Data)/log.txt"; StopApp $app
 # A real picture, with fine detail: the one that Windows comes with.
-[Desk]::Set('C:\Windows\Web\Wallpaper\Windows\img0.jpg', 4, 0); Start-Sleep 2; $own = Settled 'windows-own'
+[Desk]::Set('C:\Windows\Web\Wallpaper\Windows\img0.jpg', 4, 0); Start-Sleep 2; $own = Settled 'windows-own'; Copy-Item 'C:\Windows\Web\Wallpaper\Windows\img0.jpg' "$Out/original.jpg"; Copy-Item "$env:APPDATA\Microsoft\Windows\Themes\TranscodedWallpaper" "$Out/transcoded.jpg"
 $app = StartApp 'bloom' "{$Rome,`"strength`":0.6}" $now; Check 'its window is on the desktop' (Until 20 { UnderIcons $app }); Start-Sleep 2; $p = Settled 'light-on-windows-own'; Same "the light on Windows' own wallpaper" $p (Lit $own $Morning 0.6 0) 3; Differs '  and it can be seen' $p $own 40; StopApp $app
 LikeAPerson
 Finish
