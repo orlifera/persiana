@@ -23,7 +23,7 @@ To remove it, switch off *Open when I sign in*, quit it, and delete its folder a
 | A see-through layer over the wallpaper | Windows has no dependable place for one under the icons. Persiana draws your wallpaper again, with the light on it. It reads the wallpaper and never changes it |
 | Lies over moving wallpapers too, such as Vinyl | Hides them while the light is on |
 | Follows a new wallpaper by itself | Follows it within a few seconds, also in a slideshow |
-| Drawn by the graphics card | Drawn by the processor, with the same formulas. On the test machine a still light takes about 0.1% of one core, and moving leaves 2 to 4%. Large displays take more |
+| Drawn by the graphics card | Drawn by the processor, with the same formulas. On the test machine a still light takes about 0.1% of one core, and moving leaves 1 to 4%. Large displays take more |
 | Leaves rest in Low Power Mode and with Reduce Motion | Leaves rest with energy saver and with *Animation effects* switched off |
 | The city of the time zone | Windows has fewer time zones than cities, so it also uses the country in Settings. It never asks for your location. If the city is wrong, type yours |
 | Enter confirms a city | Enter or the **Set** button |
