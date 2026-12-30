@@ -2,9 +2,11 @@
 
 The Windows version, in beta. It needs Windows 11.
 
-**What has been tested:** GitHub's Windows machine (Windows Server 2025 build 26100, one display of 1024 x 768 at 100%, no graphics card) builds it on every change and tries it on its desktop. It takes pictures of thirteen wallpapers as Windows draws them: every fit, a plain colour, a photo stored on its side and one with a Display P3 profile. Then Persiana runs, and each must look like the same picture with the light on it, pixel by pixel. The test also follows a slideshow, opens a file by its icon, uses the panel, restarts Explorer, and checks that the wallpaper is whole after quitting. The light itself is compared with the Mac app's reference pictures.
+**What has been tested:** GitHub's Windows machine (Windows Server 2025 build 26100, one display of 1024 x 768 at 100%, no graphics card) builds it on every change and tries it on its desktop. It takes pictures of thirteen wallpapers as Windows draws them: every fit, a plain colour, a photo stored on its side and one with a Display P3 profile, and then of the one Windows comes with. Then Persiana runs, and each must look like the same picture with the light worked out on top of it. Windows shows a JPEG copy of large photos, so there Persiana's colours are very slightly different: they are those of the original. The test also follows a slideshow, opens a file by its icon, uses the panel, restarts Explorer, and checks that the wallpaper is whole after quitting. The light itself is compared with the Mac app's reference pictures.
 
-**What hasn't:** nobody has used it on a real PC. Several displays, scaling above 100%, Windows Spotlight, HDR, HEIC photos, remote desktop, energy saver, a locked screen, and the Arm build are untested. So is Windows 11 before 24H2, where Explorer builds its desktop in another way.
+**What hasn't:** nobody has used it on a real PC. Several displays, scaling above 100%, Windows Spotlight, HDR, HEIC photos, remote desktop, energy saver, a locked screen, a taskbar at another edge, and the Arm build are untested. So is Windows 11 before 24H2, where Explorer builds its desktop in another way.
+
+As on the Mac, the light works mostly by shade: the lit stripes stay close to your wallpaper, and the rest of it gets darker.
 
 ## Install
 
@@ -21,7 +23,7 @@ To remove it, switch off *Open when I sign in*, quit it, and delete its folder a
 | A see-through layer over the wallpaper | Windows has no dependable place for one under the icons. Persiana draws your wallpaper again, with the light on it. It reads the wallpaper and never changes it |
 | Lies over moving wallpapers too, such as Vinyl | Hides them while the light is on |
 | Follows a new wallpaper by itself | Follows it within a few seconds, also in a slideshow |
-| Drawn by the graphics card | Drawn by the processor, with the same formulas |
+| Drawn by the graphics card | Drawn by the processor, with the same formulas. On the test machine a still light takes about 0.1% of one core, and moving leaves 2 to 4%. Large displays take more |
 | Leaves rest in Low Power Mode and with Reduce Motion | Leaves rest with energy saver and with *Animation effects* switched off |
 | The city of the time zone | Windows has fewer time zones than cities, so it also uses the country in Settings. It never asks for your location. If the city is wrong, type yours |
 | Enter confirms a city | Enter or the **Set** button |

@@ -52,4 +52,9 @@ public static class Desk {
     long off = 0; for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) { int p = a[y * width + x], q = b[y * width + x]; for (int s = 0; s < 24; s += 8) if (Math.Abs((p >> s & 255) - (q >> s & 255)) > by) { off++; break; } }
     return 100.0 * off / ((long)(x1 - x0) * (y1 - y0));
   }
+  /// The share of areas of 8 x 8 pixels, in percent, whose average colour differs by more than `by`.
+  public static double Areas(int[] a, int[] b, int width, int x0, int y0, int x1, int y1, int by) {
+    int all = 0, off = 0; for (int y = y0; y + 8 <= y1; y += 8) for (int x = x0; x + 8 <= x1; x += 8) { all++; for (int s = 0; s < 24; s += 8) { int d = 0; for (int j = 0; j < 8; j++) for (int i = 0; i < 8; i++) d += (a[(y + j) * width + x + i] >> s & 255) - (b[(y + j) * width + x + i] >> s & 255); if (Math.Abs(d) > by * 64) { off++; break; } } }
+    return Math.Round(100.0 * off / all, 2);
+  }
 }

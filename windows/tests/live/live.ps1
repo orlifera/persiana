@@ -142,8 +142,8 @@ $says = @($panel.FindAll('Descendants', [System.Windows.Automation.Condition]::T
 $app = StartApp 'explorer' "{$Rome,`"strength`":0.8}" $now; Until 20 { UnderIcons $app } | Out-Null; Get-Process explorer | Stop-Process -Force; Start-Sleep 5
 if (-not (Get-Process explorer -ErrorAction Ignore)) { Start-Process explorer.exe }
 Check 'the light comes back with Explorer' (Until 60 { UnderIcons $app }); Start-Sleep 8; Same 'and is the same' (Settled 'explorer-again') (Lit $plain $Morning 0.8 0); Get-Content "$($app.Data)/log.txt"; StopApp $app
-# A real picture, with fine detail: the one that Windows comes with.
-[Desk]::Set('C:\Windows\Web\Wallpaper\Windows\img0.jpg', 4, 0); Start-Sleep 2; $own = Settled 'windows-own'; Copy-Item 'C:\Windows\Web\Wallpaper\Windows\img0.jpg' "$Out/original.jpg"; Copy-Item "$env:APPDATA\Microsoft\Windows\Themes\TranscodedWallpaper" "$Out/transcoded.jpg"
-$app = StartApp 'bloom' "{$Rome,`"strength`":0.6}" $now; Check 'its window is on the desktop' (Until 20 { UnderIcons $app }); Start-Sleep 2; $p = Settled 'light-on-windows-own'; Same "the light on Windows' own wallpaper" $p (Lit $own $Morning 0.6 0) 3; Differs '  and it can be seen' $p $own 40; StopApp $app
+# A real picture, with fine detail: the one that Windows comes with. Windows shows a JPEG copy of it with slightly other colours, so small areas are compared.
+[Desk]::Set('C:\Windows\Web\Wallpaper\Windows\img0.jpg', 4, 0); Start-Sleep 2; $own = Settled 'windows-own'
+$app = StartApp 'bloom' "{$Rome,`"strength`":0.6}" $now; Check 'its window is on the desktop' (Until 20 { UnderIcons $app }); Start-Sleep 2; $p = Settled 'light-on-windows-own'; $o = [Desk]::Areas($p, (Lit $own $Morning 0.6 0), $W, $Left, 0, $W, $Bottom, 10); Check "the light on Windows' own wallpaper" ($o -le 1) "$o% of the areas differ"; "        $o%"; Differs '  and it can be seen' $p $own 40; StopApp $app
 LikeAPerson
 Finish
