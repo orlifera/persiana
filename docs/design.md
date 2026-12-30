@@ -14,4 +14,4 @@
 - Moonlight does not follow the real moon.
 - Blind and panes are drawn once a minute. Leaves are drawn 12 times a second, only while the desktop can be seen, and stand still in Low Power Mode and with Reduce Motion.
 - The window lies above those of [Vinyl](https://github.com/orlifera/vinyl) and [Oblò](https://github.com/orlifera/oblo), and under the icons.
-- The landing page runs the same shader, translated to WebGL by hand. Change both.
+- The landing page runs the same shader, translated to WebGL by hand, and [the Windows version](windows.md) has it in C#. Change all three.
