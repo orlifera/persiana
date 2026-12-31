@@ -4,8 +4,6 @@
 
 # Persiana
 
-[![Tests](https://raw.githubusercontent.com/orlifera/persiana/badges/tests.svg)](https://github.com/orlifera/persiana/actions/workflows/tests.yml) [![Core coverage](https://raw.githubusercontent.com/orlifera/persiana/badges/coverage.svg)](#tests) [![Version](https://raw.githubusercontent.com/orlifera/persiana/badges/version.svg)](https://github.com/orlifera/persiana/releases/latest)
-
 **The light of a window across your wallpaper. It follows the real sun and the clouds.**
 
 Native Swift and Metal, for macOS 26 and later on Apple silicon. There is a [version for Windows 11](docs/windows.md) too, in beta.

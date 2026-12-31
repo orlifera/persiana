@@ -20,7 +20,7 @@
   img { display: block; max-width: 100%; height: auto; } a { color: inherit; text-underline-offset: 3px; }
   h1, h2 { font-family: Marcellus, "Hoefler Text", Georgia, serif; font-weight: 400; margin: 0; line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
   h1 { font-size: clamp(46px, 7.4vw, 100px); max-width: 11ch; } h2 { font-size: clamp(32px, 4.2vw, 54px); }
-  p { margin: 0; max-width: 54ch; text-wrap: pretty; } code { font: .86em ui-monospace, Menlo, monospace; overflow-wrap: anywhere; } .small { font-size: 15px; }
+  p { margin: 0; max-width: 54ch; text-wrap: pretty; } code { font: .86em ui-monospace, Menlo, monospace; overflow-wrap: anywhere; } .small { font-size: 16px; } .small code { font-size: .8em; }
   :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   #light { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: -1; }
   .wrap { max-width: 1160px; margin-inline: auto; padding-inline: 24px; }
@@ -28,26 +28,27 @@
   .get { display: inline-block; justify-self: start; background: var(--ink); color: #ffe9d6; padding: 13px 24px; border-radius: 12px; font-weight: 600; text-decoration: none; }
   .try { border: 0; margin: 20px 0 0; padding: 0; display: grid; gap: 14px; max-width: 460px; }
   .row { display: flex; justify-content: space-between; gap: 16px; font-weight: 600; } #clock { font-variant-numeric: tabular-nums; }
-  input[type=range] { width: 100%; height: 28px; margin: 0; accent-color: var(--ink); }
-  .kinds { display: flex; flex-wrap: wrap; gap: 8px 22px; } .kinds label { display: flex; gap: 8px; align-items: center; min-height: 32px; } .kinds input { accent-color: var(--ink); width: 18px; height: 18px; margin: 0; }
+  input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--ink); }
+  .kinds { display: flex; flex-wrap: wrap; gap: 8px 22px; } .kinds label { display: flex; gap: 8px; align-items: center; min-height: 44px; } .kinds input { accent-color: var(--ink); width: 18px; height: 18px; margin: 0; }
   section + section { padding-block: 72px; } .two { display: grid; grid-template-columns: 1fr 1.25fr; gap: 36px 64px; align-items: center; } .two > div > * + * { margin-top: 18px; }
   .two img { border-radius: 14px; } .two .panel { width: 310px; justify-self: center; }
   ol { margin: 0; padding-left: 1.2em; } li + li { margin-top: 10px; }
-  footer { padding-block: 24px 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 16px; }
+  footer { padding-block: 24px 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; font-size: 16px; } footer a { display: inline-flex; align-items: center; min-height: 44px; }
   @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } section + section { padding-block: 48px; } }
+  @media (max-width: 600px) { footer span:last-of-type { flex-basis: 100%; } }
 </style>
 </head>
 <body>
 <canvas id="light" aria-hidden="true"></canvas>
 <main class="wrap">
   <section class="hero"><h1>Afternoon light for your desktop</h1><p>Persiana lays the light of a window across your Mac’s wallpaper. It moves with the real sun, all day long.</p><a class="get" href="#install">Get Persiana</a>
-    <fieldset class="try"><div class="row"><label for="hour">Time of day</label><output id="clock" for="hour">16:30</output></div><input id="hour" type="range" min="0" max="24" step="0.05" value="16.5">
+    <fieldset class="try" aria-label="Try it: the time of day and the kind of window"><div class="row"><label for="hour">Time of day</label><output id="clock" for="hour">16:30</output></div><input id="hour" type="range" min="0" max="24" step="0.05" value="16.5">
       <div class="kinds"><label><input type="radio" name="kind" value="0" checked>Blind</label><label><input type="radio" name="kind" value="1">Panes</label><label><input type="radio" name="kind" value="2">Leaves</label></div></fieldset></section>
   <section class="two"><div><h2>It knows where the sun is</h2><p>In the morning the light comes in from one side, low and warm. At noon it falls straight and white. By evening it has crossed your screen and turned orange.</p><p>After dark, a little moonlight. You can switch that off.</p></div><img src="evening.webp" alt="A Hokusai print as wallpaper, with warm evening light and the shadow of a branch falling across it" width="1400" height="875" loading="lazy"></section>
   <section class="two"><div><h2>Clouds soften it</h2><p>Persiana checks the cloud cover where you are every half hour. Under a grey sky the shadows blur and almost disappear.</p><p>It works out your city from your Mac’s time zone, or you can type one in.</p></div><img class="panel" src="panel.webp" alt="Persiana’s panel: blind, panes or leaves, strength, moonlight, clouds and city" width="620" height="800" loading="lazy"></section>
   <section class="two"><img src="morning.webp" alt="The same print in the morning, with the stripes of a blind across it" width="1400" height="875" loading="lazy"><div><h2>Your wallpaper stays yours</h2><p>The light lies over whatever picture you use, underneath your icons. Nothing about the picture changes.</p><p>Blinds and panes are redrawn once a minute. The leaves move gently, and rest whenever windows cover the desktop.</p></div></section>
   <section class="two" id="install" style="align-items:start"><div><h2>Let some light in</h2><p>You need macOS 26 or later and a Mac with Apple silicon. It’s free.</p><p><a class="get" href="Persiana.zip" download>Download for Mac</a></p><p class="small">Persiana VERSION, SIZE_MB MB</p></div>
-    <div><ol><li>Unzip the download and drag <b>Persiana</b> into <b>Applications</b>.</li><li>Open it. Your Mac will stop it, because Apple hasn’t checked this app. Click <b>Done</b>.</li><li>Go to <b>System Settings, Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</li></ol><p class="small">Persiana asks <a href="https://open-meteo.com/">Open-Meteo</a> for the clouds, with your position rounded to about 10 km. Switch off “Follow the clouds” and it stops asking.</p><p class="small">To check the download, run <code>shasum -a 256 ~/Downloads/Persiana.zip</code>. It should print <code>SHA_PLACEHOLDER</code></p></div></section>
+    <div><ol><li>Unzip the download and drag <b>Persiana</b> into <b>Applications</b>.</li><li>Open it. Your Mac will stop it, because Apple hasn’t checked this app. Click <b>Done</b>.</li><li>Go to <b>System Settings, Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</li></ol><p class="small">Persiana asks <a href="https://open-meteo.com/">Open-Meteo</a> for the clouds, with your position rounded to about 10 km. Switch off “Follow the clouds” and it stops asking.</p><p class="small">To check the download, run <code>shasum <span style="white-space:nowrap">-a</span> 256 ~/Downloads/Persiana.zip</code>. It should print <code>SHA_PLACEHOLDER</code></p></div></section>
   <section class="two" id="windows" style="align-items:start"><div><h2>On Windows&nbsp;11, in beta</h2><p>The same sun, the same clouds, the same three windows.</p><p><a class="get" href="WINDOWS_URL/Persiana-win-x64.zip">Download for Windows</a></p><p class="small">WINDOWS_MB MB. There is <a href="WINDOWS_URL/Persiana-win-arm64.zip">one for a PC with an Arm chip</a> too.</p></div>
     <div><p>Windows has no dependable place for a see-through layer under the icons. So Persiana draws your own wallpaper again, with the light on it. It follows when you change the picture, and when you quit, your wallpaper is as it was. A moving wallpaper from another app stays hidden while the light is on.</p><p class="small">It passes its tests on a Windows machine at GitHub, but nobody has used it on a real PC yet.</p><ol><li>Unzip the download and open <b>Persiana.exe</b>.</li><li>Windows will warn that it doesn’t know who made it. Choose <b>More info</b>, then <b>Run anyway</b>.</li><li>Persiana’s icon is next to the clock, perhaps behind the <b>^</b>.</li></ol></div></section>
 </main>
