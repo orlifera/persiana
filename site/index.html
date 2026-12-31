@@ -35,13 +35,15 @@
   ol { margin: 0; padding-left: 1.2em; } li + li { margin-top: 10px; }
   footer { padding-block: 24px 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; font-size: 16px; } footer a { display: inline-flex; align-items: center; min-height: 44px; }
   @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } section + section { padding-block: 48px; } }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+.badges a { display: block; line-height: 0; }
   @media (max-width: 600px) { footer span:last-of-type { flex-basis: 100%; } }
 </style>
 </head>
 <body>
 <canvas id="light" aria-hidden="true"></canvas>
 <main class="wrap">
-  <section class="hero"><h1>Afternoon light for your desktop</h1><p>Persiana lays the light of a window across your Mac’s wallpaper. It moves with the real sun, all day long.</p><a class="get" href="#install">Get Persiana</a>
+  <section class="hero"><h1>Afternoon light for your desktop</h1><p>Persiana lays the light of a window across your Mac’s wallpaper. It moves with the real sun, all day long.</p><a class="get" href="#install">Get Persiana</a><p class="badges"><a href="https://github.com/orlifera/persiana/actions/workflows/tests.yml"><img src="badges/tests.svg" alt="Tests, latest result" height="24"></a><a href="https://github.com/orlifera/persiana#tests" title="The share of the app’s logic that the tests run. Windows and calls to macOS aren’t counted."><img src="badges/coverage.svg" alt="Test coverage of the app’s logic" height="24"></a><a href="https://github.com/orlifera/persiana/releases/latest"><img src="badges/version.svg" alt="Latest version" height="24"></a></p>
     <fieldset class="try" aria-label="Try it: the time of day and the kind of window"><div class="row"><label for="hour">Time of day</label><output id="clock" for="hour">16:30</output></div><input id="hour" type="range" min="0" max="24" step="0.05" value="16.5">
       <div class="kinds"><label><input type="radio" name="kind" value="0" checked>Blind</label><label><input type="radio" name="kind" value="1">Panes</label><label><input type="radio" name="kind" value="2">Leaves</label></div></fieldset></section>
   <section class="two"><div><h2>It knows where the sun is</h2><p>In the morning the light comes in from one side, low and warm. At noon it falls straight and white. By evening it has crossed your screen and turned orange.</p><p>After dark, a little moonlight. You can switch that off.</p></div><img src="evening.webp" alt="A Hokusai print as wallpaper, with warm evening light and the shadow of a branch falling across it" width="1400" height="875" loading="lazy"></section>
